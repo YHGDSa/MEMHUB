@@ -6,7 +6,7 @@
 
 # MEMHUB · local-first agent memory
 
-reference implementation · Node ≥ 22.5 · zero npm dependencies · [![smoke](https://github.com/YHGDSa/local-first-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/YHGDSa/local-first-agent-memory/actions)
+reference implementation · Node ≥ 22.5 · zero npm dependencies · [![smoke](https://github.com/YHGDSa/MEMHUB/actions/workflows/ci.yml/badge.svg)](https://github.com/YHGDSa/MEMHUB/actions)
 
 > **Status: reference implementation.** The semantics here come from a private hub I ran as the primary memory path for a multi-agent workflow (2026-10-28 → 11-20: 39 memories across two machines, one WAL double-open that lost six rows). That predecessor was retired when the upstream service became usable. **This repository is the sanitised, dependency-free rewrite of those semantics, plus cross-machine dedup, tombstones and reconciliation — written in one day, which the git history will confirm.** Every behavioural claim below is covered by tests: `test/smoke.mjs` 42 assertions + `test/multi-hub.mjs` 19 assertions. Measured numbers (write availability, replay convergence, search latency) are in [`docs/evaluation.md`](docs/evaluation.md).
 
@@ -52,7 +52,7 @@ node test/multi-hub.mjs   # 19 assertions: two hubs, one upstream -> dedup -> re
 ```
 
 ```
-41/42 assertions passed   (single machine)
+42/42 assertions passed   (single machine)
 19/19 assertions passed   (two machines, one upstream)
 ```
 
