@@ -6,7 +6,7 @@
 
 # MEMHUB · 本地优先 Agent 记忆层
 
-参考实现 · Node ≥ 22.5 · 零 npm 依赖 · [![smoke](https://github.com/YHGDSa/local-first-agent-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/YHGDSa/local-first-agent-memory/actions)
+参考实现 · Node ≥ 22.5 · 零 npm 依赖 · [![smoke](https://github.com/YHGDSa/MEMHUB/actions/workflows/ci.yml/badge.svg)](https://github.com/YHGDSa/MEMHUB/actions)
 
 > **状态：参考实现。** 这里的语义来自一个自用的本地优先 hub：它在 2026-10-28 ~ 11-20 作为多 Agent 工作流的主记忆通道实际运行（39 条记忆、2 台设备、一次 WAL 双开事故丢了 6 条）；上游服务恢复可用后归档停用。**本仓库是把这套语义脱敏重写、并补上跨机去重/墓碑/对账的零依赖参考实现——一天写完，git 历史可以作证。** 下面每一条行为都由测试兜底：`test/smoke.mjs` 42 条 + `test/multi-hub.mjs` 19 条；实测数字（写入可用性、补推收敛、检索延迟）见 [`docs/evaluation.md`](docs/evaluation.md)。
 
@@ -52,7 +52,7 @@ node test/multi-hub.mjs   # 19 条：两机一上游 → 重复收敛 → 修订
 ```
 
 ```
-41/42 assertions passed   (single machine)
+42/42 assertions passed   (single machine)
 19/19 assertions passed   (two machines, one upstream)
 ```
 
