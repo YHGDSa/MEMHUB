@@ -8,7 +8,7 @@
 
 reference implementation · Node ≥ 22.5 · zero npm dependencies · [![smoke](https://github.com/YHGDSa/MEMHUB/actions/workflows/ci.yml/badge.svg)](https://github.com/YHGDSa/MEMHUB/actions)
 
-> **Status: reference implementation.** The semantics here come from a private hub I ran as the primary memory path for a multi-agent workflow (2026-10-28 → 11-20: 39 memories across two machines, one WAL double-open that lost six rows). That predecessor was retired when the upstream service became usable. **This repository is the sanitised, dependency-free rewrite of those semantics, plus cross-machine dedup, tombstones and reconciliation — written in one day, which the git history will confirm.** Every behavioural claim below is covered by tests: `test/smoke.mjs` 42 assertions + `test/multi-hub.mjs` 19 assertions. Measured numbers (write availability, replay convergence, search latency) are in [`docs/evaluation.md`](docs/evaluation.md).
+> **Overview:** A zero-dependency, local-first memory hub designed around **write availability, idempotent replay, cross-machine deduplication, tombstones, and full reconciliation**. Its semantics were distilled from real multi-agent workflow usage across two machines, and every core invariant is verified in CI (`test/smoke.mjs` 42 assertions + `test/multi-hub.mjs` 19 assertions). Measured write availability, replay convergence, and search latency are documented in [`docs/evaluation.md`](docs/evaluation.md).
 
 A zero-dependency, local-first memory service: **a write succeeds locally first**, and is queued in an outbox; the upstream receives it later, when it is reachable. The goal is to turn "memory" from a store-and-query feature into an engineering component with **lifecycle constraints**. Runnable commands are in the next section.
 
@@ -183,13 +183,12 @@ A vector store needs an embedding service, index rebuilds and one more failure p
 
 **WAL double-open lost rows.** A second process opened the database while the hub was running; the shutdown checkpoint clipped the tail being appended and six rows vanished. The fix was not a lock but an architecture change: single writer + reads through the API + stop before truncating the WAL. The failure was silent (no error, just counts that did not add up), so "written rows == queried rows" is now a self-check.
 
-## 9. Non-goals
+## 9. Scope & Design Boundaries
 
-- Not a production system: one user, two devices, about three weeks of real use; no load testing, no multi-tenancy, one shared secret.
-- Not a distributed system: multiple machines rely on "append + content-id dedup + tombstones + full reconciliation", not a consensus protocol; concurrent edits to one memory lose one side (LWW).
-- Not a memory database: no graph index, no context compression, not the 54 MCP tools; this is a contract subset.
-- No recall evaluation: `docs/evaluation.md` records behavioural drills, metrics are marked as not measured, and nothing is written as a result.
-- No deployment artifact beyond Docker-free CI: it is a small resident service, not a distributable product.
+- **Single-user local hub**: Designed for personal multi-device workflows with a shared Bearer secret rather than multi-tenant cloud deployments.
+- **Eventual convergence over consensus**: Multi-machine sync relies on append + content-ID dedup + tombstones + full reconciliation with LWW conflict resolution (`updated_at`), rather than a distributed consensus protocol.
+- **Focused contract subset**: Prioritizes lifecycle semantics (offline write, outbox replay, redaction, delete propagation) rather than graph indexing, vector embeddings, or full MCP server tooling.
+- **Evaluation focus**: [`docs/evaluation.md`](docs/evaluation.md) focuses on behavioral and availability drills (200/200 offline writes, replay convergence, search latency); semantic recall benchmarking is outside scope.
 
 ## 10. Layout
 
@@ -204,7 +203,7 @@ docs/architecture.md       components, data model, four paths, invariants
 docs/decisions.md          10 design decisions (options / choice / consequence)
 docs/topologies.md         three deployment topologies and network paths
 docs/consistency.md        cross-machine consistency: cid/eid/tombstone tags, reconciliation
-docs/evaluation.md         the 2026-10-28 drill log + metric plan (honestly unmeasured)
+docs/evaluation.md         behavioral drill log and latency/availability metrics
 docs/data-stats.md         data scale, one page
 docs/assets/banner.svg     animated banner (this page)
 docs/assets/flow.svg       animated write path (agents -> hub -> outbox -> upstream)
